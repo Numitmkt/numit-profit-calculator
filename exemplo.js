@@ -1,0 +1,65 @@
+/* Dados de exemplo (fictícios e ilustrativos), os mesmos da planilha demonstrativa. */
+(function (raiz) {
+  const hoje = new Date().toISOString().slice(0, 10);
+  const EXEMPLO = {
+    v: 1,
+    exemplo: true,
+    clinica: {
+      nome: 'Clínica Exemplo', responsavel: 'Dra. Exemplo', horas: 352,
+      fixos: [['Aluguel', 14000], ['Condomínio', 2200], ['Energia', 2800], ['Água', 400], ['Internet', 450], ['Sistemas', 1200],
+        ['Salários administrativos', 16000], ['Encargos trabalhistas', 7200], ['Pró-labore', 15000], ['Contabilidade', 1800],
+        ['Marketing recorrente', 6000], ['Limpeza', 1500], ['Manutenção', 900], ['Outros custos fixos', 1350]].map(([nome, valor]) => ({ nome, valor })),
+      imposto: 0.06, comissao: 0.015, outras: 0,
+      taxas: {
+        'PIX': { taxa: 0, antec: 0 }, 'Dinheiro': { taxa: 0, antec: 0 }, 'Cartão de débito': { taxa: 0.012, antec: 0 },
+        'Crédito à vista': { taxa: 0.025, antec: 0.015 }, 'Crédito em 2 parcelas': { taxa: 0.042, antec: 0.022 },
+        'Crédito em 3 parcelas': { taxa: 0.049, antec: 0.03 }, 'Crédito em 4 parcelas': { taxa: 0.056, antec: 0.038 },
+        'Crédito em 5 parcelas': { taxa: 0.063, antec: 0.046 }, 'Crédito em 6 parcelas': { taxa: 0.07, antec: 0.054 },
+        'Crédito em 10 parcelas': { taxa: 0.098, antec: 0.085 }, 'Crédito em 12 parcelas': { taxa: 0.112, antec: 0.1 },
+        'Parcelamento personalizado': { taxa: 0.084, antec: 0.07 },
+      },
+      parcPersonalizado: 8, modRef: 'Crédito à vista', antecRef: false,
+      mmin: 0.35, mideal: 0.5, mres: 0.15, rateio: true, diasInsumo: 180,
+    },
+    insumos: [
+      ['i1', 'Kit toxina botulínica', 4800, 60, 10, 0], ['i2', 'Kit preenchedor', 4500, 50, 5, 0], ['i3', 'Kit bioestimulador', 3800, 40, 4, 0],
+      ['i4', 'Kit skinbooster', 2700, 30, 6, 0], ['i5', 'Anestésico tópico', 600, 0, 20, 0.05], ['i6', 'Agulhas e cânulas', 800, 0, 100, 0.05],
+      ['i7', 'Kit descartáveis', 1250, 40, 50, 0], ['i8', 'Ponteira de tecnologia facial', 3500, 0, 10, 0], ['i9', 'Gel condutor', 360, 20, 12, 0.1],
+      ['i10', 'Produtos de limpeza de pele', 1500, 0, 30, 0], ['i11', 'Óleo e cremes corporais', 800, 0, 40, 0], ['i12', 'Kit capilar', 1800, 0, 10, 0],
+    ].map(([id, nome, valor, frete, qtd, desperdicio]) => ({ id, nome, valor, frete, qtd, desperdicio, atualizado: id === 'i8' ? '2026-02-10' : hoje })),
+    itens: [
+      { id: 'p1', tipo: 'proc', nome: 'Procedimento facial', unidade: 'Facial', minutos: 45, preco: 1200, margem: null,
+        custos: [{ desc: 'Kit preenchedor', insumoId: 'i2', qtd: 1 }, { desc: 'Descartáveis', insumoId: 'i7', qtd: 1 }] },
+      { id: 'p2', tipo: 'proc', nome: 'Aplicação de toxina botulínica', unidade: 'Facial', minutos: 40, preco: 1800, margem: null,
+        custos: [{ desc: 'Kit toxina', insumoId: 'i1', qtd: 1 }, { desc: 'Descartáveis', insumoId: 'i7', qtd: 1 }, { desc: 'Agulhas', insumoId: 'i6', qtd: 2 }] },
+      { id: 'p3', tipo: 'proc', nome: 'Bioestimulador de colágeno', unidade: 'Facial', minutos: 60, preco: 3000, margem: null,
+        custos: [{ desc: 'Kit bioestimulador', insumoId: 'i3', qtd: 1 }, { desc: 'Descartáveis', insumoId: 'i7', qtd: 1 }, { desc: 'Custos de terceiros', valor: 214.2, qtd: 1 }] },
+      { id: 'p4', tipo: 'proc', nome: 'Sessão de tecnologia facial', unidade: 'Tecnologias faciais', minutos: 50, preco: 900, margem: null,
+        custos: [{ desc: 'Ponteira (rende 5 sessões)', insumoId: 'i8', qtd: 0.2 }, { desc: 'Gel condutor', insumoId: 'i9', qtd: 0.25 }, { desc: 'Honorário por sessão', valor: 60, qtd: 1 }] },
+      { id: 'p5', tipo: 'proc', nome: 'Sessão de tecnologia corporal', unidade: 'Tecnologias corporais', minutos: 60, preco: 650, margem: null,
+        custos: [{ desc: 'Locação do equipamento por sessão', valor: 120, qtd: 1 }, { desc: 'Gel condutor', insumoId: 'i9', qtd: 0.5 }, { desc: 'Mão de obra por sessão', valor: 70, qtd: 1 }] },
+      { id: 'p6', tipo: 'proc', nome: 'Limpeza de pele', unidade: 'Estética', minutos: 90, preco: 280, margem: 0.4,
+        custos: [{ desc: 'Produtos', insumoId: 'i10', qtd: 1 }, { desc: 'Mão de obra por sessão', valor: 90, qtd: 1 }, { desc: 'Descartáveis', insumoId: 'i7', qtd: 1 }] },
+      { id: 'p7', tipo: 'proc', nome: 'Drenagem', unidade: 'Estética', minutos: 60, preco: 150, margem: 0.4,
+        custos: [{ desc: 'Óleos e cremes', insumoId: 'i11', qtd: 1 }, { desc: 'Mão de obra por sessão', valor: 90, qtd: 1 }, { desc: 'Descartáveis', insumoId: 'i7', qtd: 1 }] },
+      { id: 'p8', tipo: 'proc', nome: 'Planejamento capilar (sessão)', unidade: 'Capilar', minutos: 40, preco: 750, margem: null,
+        custos: [{ desc: 'Kit capilar', insumoId: 'i12', qtd: 1 }, { desc: 'Descartáveis', insumoId: 'i7', qtd: 1 }] },
+      { id: 'r1', tipo: 'prot', nome: 'Protocolo de qualidade de pele', unidade: 'Facial', preco: 5400, margem: null, extras: 340,
+        comp: [{ procId: 'p4', sessoes: 4 }, { procId: 'p6', sessoes: 2 }] },
+      { id: 'r2', tipo: 'prot', nome: 'Planejamento combinado facial', unidade: 'Facial', preco: 7900, margem: null, extras: 240,
+        comp: [{ procId: 'p2', sessoes: 2 }, { procId: 'p3', sessoes: 1 }, { procId: 'p4', sessoes: 2 }] },
+    ],
+    campanhas: [
+      { id: 'c1', nome: 'Black Friday com critério', periodo: 'Novembro de 2027', meta: 90000, capacidade: 120,
+        investimentos: [{ desc: 'Tráfego pago', valor: 6000 }, { desc: 'Produção de conteúdo', valor: 2500 }, { desc: 'Materiais gráficos', valor: 800 },
+          { desc: 'Ambientação', valor: 1500 }, { desc: 'Mão de obra adicional', valor: 1200 }],
+        itens: [{ itemId: 'p3', qtd: 12, preco: 2400 }, { itemId: 'p2', qtd: 20, preco: 1620 }, { itemId: 'r1', qtd: 6, preco: 4860 }, { itemId: 'p5', qtd: 15, preco: 520 }],
+        cenarios: [[0.7, 0, 1], [1, 0, 1], [1.3, 0, 1.1]] },
+      { id: 'c2', nome: 'Recall de pacientes inativos', periodo: 'Março de 2027', meta: 30000, capacidade: 40, investimentos: [],
+        itens: [{ itemId: 'p6', qtd: 25, preco: null }, { itemId: 'p1', qtd: 10, preco: null }], cenarios: [[0.7, 0, 1], [1, 0, 1], [1.3, 0, 1.1]] },
+    ],
+    sim: { item: 'p3', precoTeste: 3200, aumento: 0.08, desconto: 0.2, descontoRS: null, vendas: 10, campanha: 'c1', comparar: 'Crédito em 10 parcelas',
+      pagDesc: { 'PIX': 0.05 }, pagAntec: { 'Crédito em 10 parcelas': true, 'Crédito em 12 parcelas': true } },
+  };
+  if (typeof module !== 'undefined') module.exports = EXEMPLO; else raiz.EXEMPLO = EXEMPLO;
+})(this);
